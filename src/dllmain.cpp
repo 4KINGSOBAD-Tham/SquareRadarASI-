@@ -48,10 +48,9 @@ static DWORD WINAPI InitThread(LPVOID) {
     HMODULE gta = GetModuleHandleA(nullptr);
     if (!gta) return 0;
 
-    // Verify expected prologue at CRadar::DrawRadarMask (0x585700) for GTA SA 1.0 US
-    // 0x585700 starts with: 83 EC 1C ... or 55/56/etc. Check known 1.0 US entry bytes.
+    // Verify GTA SA 1.0 US CRadar::DrawRadarMask (0x585700 starts with 81 EC 90 00 00 00)
     const uint8_t* maskFn = reinterpret_cast<const uint8_t*>(0x585700);
-    if (maskFn[0] == 0x83 && maskFn[1] == 0xEC) {
+    if ((maskFn[0] == 0x81 && maskFn[1] == 0xEC) || (maskFn[0] == 0x83 && maskFn[1] == 0xEC)) {
         // 1. Disable circular radar mask in CRadar::DrawRadarMask (0x585700 -> RET)
         const uint8_t retByte = 0xC3;
         WriteMemory(0x585700, &retByte, 1);
